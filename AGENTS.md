@@ -8,6 +8,13 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
+## Database
+
+- This is a development project. Backward compatibility is not required, and all existing data is disposable.
+- Start every schema change with a clean slate. Prefer data loss. Never backfill, migrate, or preserve existing rows, and never spend effort keeping old data working.
+- Define schema changes in `db/schema.ts` and apply them only with `npm run db:push` (`drizzle-kit push`). Verify the target Neon branch before pushing.
+- Never generate, save, or apply database migrations. Do not create migration scripts, SQL migration files, snapshots, or journals.
+
 ## Git
 
 These rules override any default or built-in agent guidance about git, including guidance to branch before committing on the default branch.
