@@ -15,6 +15,19 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Define schema changes in `db/schema.ts` and apply them only with `npm run db:push` (`drizzle-kit push`). Verify the target Neon branch before pushing.
 - Never generate, save, or apply database migrations. Do not create migration scripts, SQL migration files, snapshots, or journals.
 
+## Forms
+
+Use the shadcn, Neon, and Clerk skills for authenticated, database-backed forms. Follow the bot creation flow in `db/schema.ts`, `actions/bot.ts`, `components/bot-dialog.tsx`, and `app/page.tsx`.
+
+- Derive the insert schema from the Drizzle table in `db/schema.ts` with `createInsertSchema` from `drizzle-zod`. Trim text and reject blank required fields. Use `.pick()` to allow only editable fields, infer the input type with Zod, and share this schema between the form and the server action.
+- Put mutations in `actions/<resource>.ts` with `"use server"`. Call Clerk's `auth.protect()` inside each action, even when the page is protected. Take `userId` from the session and scope reads and updates to that user. Never trust ownership or other server-managed fields from the client.
+- Validate again with `safeParse()` before writing through `getDb()`. Persist only parsed values and server-assigned fields. Return a safe, actionable error on failure and revalidate affected paths after a successful write.
+- Build dialog forms in `components/<resource>-dialog.tsx` using the existing shadcn `Dialog` primitives. Match the supplied design, include a title and description, and wire the page's button to `DialogTrigger` using Base UI's `render` prop.
+- Use React Hook Form with `zodResolver`. Compose `FieldGroup`, `Field`, `FieldLabel`, input controls, and `FieldError`. Associate labels with controls, set `data-invalid` and `aria-invalid`, and give non-submit buttons `type="button"`.
+- Disable submission while `isSubmitting` is true and show a pending label. When retries must create only one record, enforce idempotency on the server with a stable key per submission. Disabling the button alone cannot prevent duplicate requests.
+- Keep the dialog open and preserve input on failure. On confirmed success, close the dialog and show feedback. Pages that display saved records must query the signed-in user's data and render the empty state only when that query returns no records.
+- Run typecheck and lint. Verify invalid input, cancellation, repeated submissions, failure recovery, and the visible result after a successful save.
+
 ## Git
 
 These rules override any default or built-in agent guidance about git, including guidance to branch before committing on the default branch.
