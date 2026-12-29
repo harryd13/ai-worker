@@ -1,17 +1,17 @@
-import { sql } from "drizzle-orm"
-import { boolean, check, index, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core"
+import { index, pgTable, text, timestamp } from "drizzle-orm/pg-core"
+import { nanoid } from "nanoid"
 
-export const todos = pgTable(
-  "todos",
+export const bots = pgTable(
+  "bots",
   {
-    id: uuid("id").defaultRandom().primaryKey(),
+    id: text("id").primaryKey().$defaultFn(() => nanoid()),
     userId: text("user_id").notNull(),
-    title: text("title").notNull(),
-    completed: boolean("completed").default(false).notNull(),
+    name: text("name").notNull(),
+    avatar: text("avatar").notNull().$defaultFn(() => nanoid()),
+    job: text("job").notNull(),
+    instructions: text("instructions"),
+    sandboxId: text("sandbox_id"),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
-  (table) => [
-    index("todos_user_created_idx").on(table.userId, table.createdAt),
-    check("todos_title_not_blank", sql`${table.title} ~ '[^[:space:]]'`),
-  ]
+  (table) => [index("bots_user_id_idx").on(table.userId)]
 )
