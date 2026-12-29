@@ -17,7 +17,7 @@ export default async function Page() {
   const seed = nanoid()
 
   return (
-    <main className="dark flex min-h-svh items-center justify-center bg-background pt-16 text-foreground">
+    <div className="flex flex-1 items-center justify-center pt-16">
       <Empty className="[zoom:1.25] text-pretty sm:[zoom:1.625]">
         <EmptyHeader>
           <EmptyMedia className="mb-4">
@@ -35,6 +35,6 @@ export default async function Page() {
           <BotDialog initialAvatar={seed} />
         </EmptyContent>
       </Empty>
-    </main>
+    </div>
   )
 }

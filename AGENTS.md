@@ -17,7 +17,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Forms
 
-Use the shadcn, Neon, and Clerk skills for authenticated, database-backed forms. Follow the bot creation flow in `db/schema.ts`, `actions/bot.ts`, `components/bot-dialog.tsx`, and `app/page.tsx`.
+Use the shadcn, Neon, and Clerk skills for authenticated, database-backed forms. Follow the bot creation flow in `db/schema.ts`, `actions/bot.ts`, `components/bot-dialog.tsx`, and `app/(dashboard)/page.tsx`.
 
 - Derive the insert schema from the Drizzle table in `db/schema.ts` with `createInsertSchema` from `drizzle-zod`. Trim text and reject blank required fields. Use `.pick()` to allow only editable fields, infer the input type with Zod, and share this schema between the form and the server action.
 - Put mutations in `actions/<resource>.ts` with `"use server"`. Call Clerk's `auth.protect()` inside each action, even when the page is protected. Take `userId` from the session and scope reads and updates to that user. Never trust ownership or other server-managed fields from the client.
