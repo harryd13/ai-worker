@@ -60,7 +60,13 @@ const presets = [
   },
 ]
 
-export function BotDialog({ initialAvatar }: { initialAvatar: string }) {
+export function BotDialog({
+  initialAvatar,
+  children,
+}: {
+  initialAvatar?: string
+  children?: React.ReactNode
+}) {
   const [open, setOpen] = useState(false)
   const {
     control,
@@ -104,14 +110,21 @@ export function BotDialog({ initialAvatar }: { initialAvatar: string }) {
       onOpenChange={(next) => {
         if (isSubmitting) return
         if (next)
-          reset({ avatar: initialAvatar, name: "", job: "", instructions: "" })
+          reset({
+            avatar: initialAvatar ?? nanoid(),
+            name: "",
+            job: "",
+            instructions: "",
+          })
         setOpen(next)
       }}
     >
-      <DialogTrigger render={<Button variant="secondary" />}>
-        <PlusIcon data-icon="inline-start" />
-        Create a new bot
-      </DialogTrigger>
+      {children ?? (
+        <DialogTrigger render={<Button variant="secondary" />}>
+          <PlusIcon data-icon="inline-start" />
+          Create a new bot
+        </DialogTrigger>
+      )}
       <DialogContent
         className="dark max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-[34rem]"
         showCloseButton={!isSubmitting}
@@ -152,7 +165,7 @@ export function BotDialog({ initialAvatar }: { initialAvatar: string }) {
             <FieldGroup>
               <Field orientation="horizontal" className="flex-wrap items-start">
                 <ChatAvatar
-                  seed={avatar ?? initialAvatar}
+                  seed={avatar ?? initialAvatar ?? ""}
                   className="size-14"
                 />
                 <FieldContent>
