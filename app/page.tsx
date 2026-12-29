@@ -1,26 +1,43 @@
-import { SignInButton, SignUpButton } from "@clerk/nextjs"
 import { auth } from "@clerk/nextjs/server"
-import { redirect } from "next/navigation"
+import { PlusIcon } from "lucide-react"
+import { nanoid } from "nanoid"
+
+import { ChatAvatar } from "@/components/chat-avatar"
 import { Button } from "@/components/ui/button"
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty"
 
 export default async function Page() {
-  const { userId } = await auth()
-  if (userId) redirect("/workspace")
+  await auth.protect()
 
   return (
-    <main className="flex min-h-svh flex-col items-center justify-center gap-6 p-6 text-center">
-      <div className="space-y-2">
-        <h1 className="text-3xl font-semibold tracking-tight">AI Worker</h1>
-        <p className="text-muted-foreground">Sign in to access your workspace.</p>
-      </div>
-      <div className="flex gap-3">
-        <SignInButton mode="modal" fallbackRedirectUrl="/workspace">
-          <Button>Sign in</Button>
-        </SignInButton>
-        <SignUpButton mode="modal" fallbackRedirectUrl="/workspace">
-          <Button variant="outline">Create account</Button>
-        </SignUpButton>
-      </div>
+    <main className="dark flex min-h-svh items-center justify-center bg-background pt-16 text-foreground">
+      <Empty className="[zoom:1.25] text-pretty sm:[zoom:1.625]">
+        <EmptyHeader>
+          <EmptyMedia className="mb-4">
+            <ChatAvatar seed={nanoid()} className="size-8.5" />
+          </EmptyMedia>
+          <EmptyTitle>
+            <h1>Meet your first bot</h1>
+          </EmptyTitle>
+          <EmptyDescription>
+            Every bot gets its own personality, memory, and face. Spin one up
+            and start the conversation.
+          </EmptyDescription>
+        </EmptyHeader>
+        <EmptyContent>
+          <Button variant="secondary">
+            <PlusIcon data-icon="inline-start" />
+            Create a new bot
+          </Button>
+        </EmptyContent>
+      </Empty>
     </main>
   )
 }
