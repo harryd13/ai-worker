@@ -79,3 +79,10 @@ export const createBotSchema = insertBotSchema.pick({
 })
 
 export type CreateBotInput = z.infer<typeof createBotSchema>
+
+export const updateBotSchema = z.object({
+  botId: z.string().trim().min(1, "Invalid bot."),
+  values: createBotSchema,
+})
+
+export type UpdateBotInput = z.infer<typeof updateBotSchema>

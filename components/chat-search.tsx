@@ -7,7 +7,10 @@ import {
   type ReactNode,
 } from "react"
 import { defaultFilter } from "cmdk"
-import { useRouter } from "next/navigation"
+import {
+  useChatNavigation,
+  type ChatPreview,
+} from "@/components/chat-navigation"
 import { SearchIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -23,9 +26,7 @@ import {
 import { Kbd } from "@/components/ui/kbd"
 import { useSidebar } from "@/components/ui/sidebar"
 
-type SearchChat = {
-  id: string
-  name: string
+type SearchChat = ChatPreview & {
   preview: string
   row: ReactNode
 }
@@ -36,7 +37,7 @@ export function ChatSearch({ chats }: { chats: SearchChat[] }) {
   const { state, isMobile } = useSidebar()
   const collapsed = !isMobile && state === "collapsed"
   const [open, setOpen] = useState(false)
-  const router = useRouter()
+  const { openChat } = useChatNavigation()
   const shortcut = useSyncExternalStore(
     subscribe,
     () => (/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl+K"),
@@ -100,14 +101,14 @@ export function ChatSearch({ chats }: { chats: SearchChat[] }) {
           <CommandList className="max-h-[min(18rem,60dvh)]">
             <CommandEmpty>No chats found.</CommandEmpty>
             <CommandGroup>
-              {chats.map(({ id, name, preview, row }) => (
+              {chats.map(({ id, name, avatar, preview, row }) => (
                 <CommandItem
                   key={id}
                   value={id}
                   keywords={[name, preview]}
                   onSelect={() => {
                     setOpen(false)
-                    router.push(`/chats/${id}`)
+                    openChat({ id, name, avatar })
                   }}
                 >
                   {row}

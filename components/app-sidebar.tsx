@@ -1,11 +1,11 @@
 import { UserButton } from "@clerk/nextjs"
-import Link from "next/link"
 import { formatDistanceToNowStrict } from "date-fns"
 import { PlusIcon, UsersIcon } from "lucide-react"
 
 import { BotDialog } from "@/components/bot-dialog"
 import { ChatAvatar } from "@/components/chat-avatar"
 import { ChatSearch } from "@/components/chat-search"
+import { SidebarChatLink } from "@/components/sidebar-chat-link"
 import { Button } from "@/components/ui/button"
 import { DialogTrigger } from "@/components/ui/dialog"
 import {
@@ -35,6 +35,7 @@ export async function AppSidebar() {
     const preview = chat.lastMessagePreview || "No messages yet"
     return {
       id: chat.id,
+      avatar: chat.bot?.avatar ?? chat.id,
       name,
       preview,
       row: (
@@ -99,17 +100,13 @@ export async function AppSidebar() {
             <SidebarMenu className="group-data-[collapsible=icon]:gap-2">
               {chats.map((chat) => (
                 <SidebarMenuItem key={chat.id}>
-                  <SidebarMenuButton
-                    render={
-                      <Link href={`/chats/${chat.id}`} prefetch={false} />
-                    }
-                    size="lg"
-                    aria-label={chat.name}
-                    tooltip={chat.name}
-                    className="h-14 group-data-[collapsible=icon]:justify-center"
+                  <SidebarChatLink
+                    id={chat.id}
+                    name={chat.name}
+                    avatar={chat.avatar}
                   >
                     {chat.row}
-                  </SidebarMenuButton>
+                  </SidebarChatLink>
                 </SidebarMenuItem>
               ))}
             </SidebarMenu>

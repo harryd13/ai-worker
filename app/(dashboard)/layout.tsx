@@ -1,6 +1,7 @@
 import { cookies } from "next/headers"
 
 import { AppSidebar } from "@/components/app-sidebar"
+import { ChatNavigation, ChatView } from "@/components/chat-navigation"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 
 export default async function DashboardLayout({
@@ -13,8 +14,12 @@ export default async function DashboardLayout({
 
   return (
     <SidebarProvider defaultOpen={defaultOpen} className="dark text-foreground">
-      <AppSidebar />
-      <SidebarInset className="min-w-0">{children}</SidebarInset>
+      <ChatNavigation>
+        <AppSidebar />
+        <SidebarInset className="min-w-0">
+          <ChatView>{children}</ChatView>
+        </SidebarInset>
+      </ChatNavigation>
     </SidebarProvider>
   )
 }
