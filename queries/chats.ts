@@ -11,6 +11,8 @@ export async function getChat(chatId: string) {
   const [chat] = await getDb()
     .select({
       id: chats.id,
+      userId: chats.userId,
+      lastMessagePreview: chats.lastMessagePreview,
       name: chats.name,
       bot: {
         id: bots.id,
@@ -37,3 +39,9 @@ export async function getChat(chatId: string) {
 }
 
 export type ChatBot = NonNullable<Awaited<ReturnType<typeof getChat>>>["bot"]
+
+export function getBotPrompt(bot: ChatBot) {
+  return [`You are ${bot.name}. Your job: ${bot.job}.`, bot.instructions]
+    .filter(Boolean)
+    .join("\n")
+}

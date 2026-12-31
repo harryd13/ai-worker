@@ -2,6 +2,19 @@
 
 import { useChat } from "@ai-sdk/react"
 import {
+  useLoadTranscript,
+  useTriggerChatTransport,
+} from "@trigger.dev/sdk/chat/react"
+import type { ChatTransport, UIMessage } from "ai"
+import {
+  loadTranscript,
+  mintChatAccessToken,
+  startChatSession,
+  updateChatPreview,
+} from "@/actions/chat"
+import { getChatPreview } from "@/lib/chat-preview"
+import type { botChat } from "@/trigger/chat"
+import {
   Conversation,
   ConversationContent,
   ConversationEmptyState,
@@ -20,9 +33,70 @@ import {
 } from "@/components/ai-elements/prompt-input"
 import { Button } from "@/components/ui/button"
 
-export function Chat({ id, name }: { id: string; name: string }) {
+export function Chat({
+  id,
+  name,
+  prompt,
+}: {
+  id: string
+  name: string
+  prompt: string
+}) {
+  const transport = useTriggerChatTransport<typeof botChat>({
+    task: "bot-chat",
+    accessToken: ({ chatId }) => mintChatAccessToken(chatId),
+    startSession: ({ chatId }) => startChatSession(chatId),
+    clientData: { prompt },
+  })
+  const { messages, isLoading, error } = useLoadTranscript(id, loadTranscript, {
+    transport,
+  })
+  if (isLoading)
+    return (
+      <p role="status" className="p-4 text-sm text-muted-foreground">
+        Loading chat…
+      </p>
+    )
+  if (error)
+    return (
+      <p role="alert" className="p-4">
+        Couldn’t load this chat. Refresh to retry.
+      </p>
+    )
+
+  return (
+    <ChatView
+      id={id}
+      name={name}
+      transport={transport}
+      initialMessages={messages}
+    />
+  )
+}
+
+function ChatView({
+  id,
+  name,
+  transport,
+  initialMessages,
+}: {
+  id: string
+  name: string
+  transport: ChatTransport<UIMessage>
+  initialMessages: UIMessage[]
+}) {
   const { messages, sendMessage, status, stop, error, regenerate } = useChat({
     id,
+    transport,
+    messages: initialMessages,
+    onFinish: ({ messages }) => {
+      const preview = getChatPreview(messages)
+      if (preview) {
+        void updateChatPreview(id, preview).catch(() => {
+          console.warn("Could not update the chat preview.")
+        })
+      }
+    },
   })
   const busy = status === "submitted" || status === "streaming"
 
